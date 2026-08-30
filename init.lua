@@ -245,45 +245,28 @@ function mcl_autocrafter.after_recipe_change(pos, inv)
     mcl_autocrafter.start_autocrafter(pos)
 end
 
--- HACK! Forcely change "fuel" to "src" for autocrafters
--- The source and destination inventories should NEVER EVER BE HARDCODED INTO THE SOURCECODE!
-do
-    local old_move_item_container = mcl_util.move_item_container
-    function mcl_util.move_item_container(source_pos, destination_pos, source_list, source_stack_id, destination_list)
-        local dest_node = minetest.get_node(destination_pos)
-        if dest_node.name == "mcl_autocrafter:autocrafter" and destination_list == "fuel" then
-            -- FORCEly change it back to "src"
-            destination_list = "src"
-        end
-        return old_move_item_container(source_pos, destination_pos, source_list, source_stack_id, destination_list)
-    end
-
-    local old_get_eligible_transfer_item_slot = mcl_util.get_eligible_transfer_item_slot
-    function mcl_util.get_eligible_transfer_item_slot(src_inventory, src_list, dst_inventory, dst_list, condition)
-        local dst_inv_location = dst_inventory:get_location()
-        if dst_inv_location.type == "node" then
-            local dest_node = minetest.get_node(dst_inv_location.pos)
-            if dest_node.name == "mcl_autocrafter:autocrafter" and dst_list == "fuel" then
-                -- FORCEly change it back to "src"
-                dst_list = "src"
-                -- Hey, no conditions!
-                condition = nil
-            end
-        end
-        return old_get_eligible_transfer_item_slot(src_inventory, src_list, dst_inventory, dst_list, condition)
-    end
-end
-
 minetest.register_node("mcl_autocrafter:autocrafter", {
     description = S("Autocrafter"),
     tiles = {"pipeworks_autocrafter.png"},
     stack_max = 64,
     sounds = mcl_sounds.node_sound_wood_defaults(),
 
-    -- node group container: 4
-    -- -> take from dst, put to src; the same as furnace
-    groups = { dig_generic = 1, axey=5, container = 4 },
+    groups = { dig_generic = 1, axey=5, container = 2 },
     _mcl_hardness=1.6,
+
+    _mcl_hoppers_on_try_push = function(pos, hop_pos, hop_inv, hop_list)
+        local inv = minetest.get_meta(pos):get_inventory()
+        return inv, "src", mcl_util.select_stack(hop_inv, hop_list, inv, "src", nil, 1)
+    end,
+
+    _mcl_hoppers_on_try_pull = function(pos, hop_pos, hop_inv, hop_list)
+        local inv = minetest.get_meta(pos):get_inventory()
+        return inv, "dst", mcl_util.select_stack(inv, "dst", hop_inv, hop_list)
+    end,
+
+    _mcl_hoppers_on_after_push = function(pos)
+        mcl_autocrafter.start_autocrafter(pos)
+    end,
 
     on_construct = function(pos)
         local meta = minetest.get_meta(pos)
@@ -479,4 +462,3 @@ minetest.register_craft({
 		{ "mcl_core:iron_ingot", "mcl_core:diamond", "mcl_core:iron_ingot" }
 	}
 })
-
