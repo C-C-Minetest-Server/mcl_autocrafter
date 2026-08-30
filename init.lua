@@ -127,7 +127,7 @@ function mcl_autocrafter.do_autocraft_on(pos,loops,craft,force_refresh)
         return false, "NOT_ENOUGH_SPACE" -- We do not craft void
     end
 
-    -- Consume materieal
+    -- Consume material
     for name, number in pairs(src_final) do
         local stack_max = minetest.registered_items[name] and minetest.registered_items[name].stack_max or 99
         while number > 0 do -- We have to do that since remove_item does not work if count > stack_max
@@ -157,7 +157,7 @@ function mcl_autocrafter.make_formspec(state)
         "label[5,0;"..minetest.formspec_escape(minetest.colorize("#313131", S("Output"))).."]" ..
         "list[context;dst;5,0.5;4,3;]" ..
         mcl_formspec.get_itemslot_bg(5,0.5,4,3) .. 
-        "label[0,3.5;"..minetest.formspec_escape(minetest.colorize("#313131", S("Crafting materieals"))).."]" ..
+        "label[0,3.5;"..minetest.formspec_escape(minetest.colorize("#313131", S("Crafting materials"))).."]" ..
         "list[context;src;0,4;9,3;]" ..
         mcl_formspec.get_itemslot_bg(0,4,9,3) .. 
         "label[0,7;"..minetest.formspec_escape(minetest.colorize("#313131", S("Inventory"))).."]" ..
@@ -184,7 +184,7 @@ function mcl_autocrafter.get_infotext(output,state)
     if state == "OK" then
         state_string = S("Runnning")
     elseif state == "NOT_ENOUGH_SPACE" then
-        local paused_string = S("Not enough inventory space or materieals.")
+        local paused_string = S("Not enough inventory space or materials.")
         state_string = S("Paused: @1",paused_string)
     elseif state == "NO_VALID_CRAFT" then
         state_string = S("Unconfigured.")
